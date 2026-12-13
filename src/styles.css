@@ -3380,3 +3380,30 @@ body:has(.client-portal) { background: #06080c; }
   .editorial-share-card { align-items: stretch; flex-direction: column; }
   .editorial-share-card .button { justify-content: center; }
 }
+
+/* Manager fixes: resources, consultation details, contact alternatives. */
+.marketing-site .nav-links { gap: clamp(14px, 2.2vw, 30px); }
+.marketing-site .process-grid p .quiet-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; color: #dbe4ff; font-weight: 600; }
+.consultation-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 860px; margin-top: 30px; }
+.consultation-details article { padding: 18px; border: 1px solid var(--marketing-line); border-radius: 13px; background: var(--marketing-panel); }
+.consultation-details span { color: #85a4ff; font: 8px var(--mono); letter-spacing: .1em; }
+.consultation-details p { margin: 9px 0 0; color: #b8c0cf; font-size: 12px; line-height: 1.65; }
+.resources-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+.resource-card { overflow: hidden; border: 1px solid var(--marketing-line); border-radius: 16px; background: var(--marketing-panel); }
+.resource-card > img { width: 100%; aspect-ratio: 1.7; object-fit: cover; }
+.resource-card > div { padding: 22px; }
+.resource-card h2 { margin: 8px 0 10px; color: #f1f3f7; font-size: clamp(21px, 2.4vw, 29px); font-weight: 450; line-height: 1.15; letter-spacing: -.03em; }
+.resource-card p { color: #9ca4b3; font-size: 12px; line-height: 1.65; }
+.resource-card .resource-related a { color: #dbe4ff; font-weight: 600; }
+.resource-card .resource-price { margin: 16px 0; color: #f1f3f7; font-size: 16px; font-weight: 650; }
+.resource-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.resource-actions .quiet-link { display: inline-flex; align-items: center; gap: 6px; color: #dbe4ff; font-size: 11px; font-weight: 600; }
+.resources-empty { max-width: 640px; margin-top: 36px; padding: 28px; border: 1px solid var(--marketing-line); border-radius: 16px; background: var(--marketing-panel); color: #dbe4ff; }
+.resources-empty h2 { margin: 14px 0 8px; color: #f1f3f7; font-weight: 450; }
+.resources-empty p { color: #9ca4b3; font-size: 12px; line-height: 1.65; }
+.contact-alternatives { margin-bottom: 20px; padding: 15px; border: 1px solid #252b36; border-radius: 10px; background: #0b0e14; }
+.contact-alternatives p { margin: 0; color: #b8c0cf; font-size: 11px; line-height: 1.65; }
+.contact-alternatives a { color: #dbe4ff; font-weight: 650; }
+@media (max-width: 800px) {
+  .consultation-details, .resources-grid { grid-template-columns: 1fr; }
+}
