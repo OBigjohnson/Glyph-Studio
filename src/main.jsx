@@ -23,6 +23,7 @@ const portfolioFileMimeTypes = new Set([
 ])
 const portfolioFileSizeLimit = 1024 * 1024 * 1024
 const studioOwnerEmail = 'specificvisuals09@gmail.com'
+const publicContactEmail = 'hello@glyphstudio.cv'
 const appBasePath = import.meta.env.BASE_URL.replace(/\/$/, '')
 const PublicStudioContext = createContext({ studio: null, error: '', refreshStudio: async () => {} })
 const UnreadProjectMessagesContext = createContext({ counts: {}, markRead: async () => {} })
@@ -105,6 +106,22 @@ function PublicStudioProvider({ children }) {
 
 function usePublicStudio() {
   return useContext(PublicStudioContext)
+}
+
+function usePageTitle(title) {
+  useEffect(() => {
+    const previousTitle = document.title
+    document.title = title
+    return () => { document.title = previousTitle }
+  }, [title])
+}
+
+function cleanGuideTitle(title) {
+  return String(title || '')
+    .replace(/\.pdf$/i, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 async function attachPortfolioCovers(items) {
@@ -211,8 +228,7 @@ function SiteNav() {
     <Brand />
     <button className="mobile-toggle" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}{open ? 'Close' : 'Menu'}</button>
     <nav className={open ? 'nav-links nav-open' : 'nav-links'}>
-      <Link to="/portfolio">Selected work</Link><Link to="/#services">What we do</Link><Link to="/#studio">The studio</Link><Link to="/blog">Notes</Link>
-      <Link to="/sign-in?returnTo=%2Fstudio" className="nav-login">Studio sign in</Link>
+      <Link to="/portfolio">Selected work</Link><Link to="/#services">What we do</Link><Link to="/#studio">The studio</Link><Link to="/blog">Notes</Link><Link to="/resources">Resources</Link><Link to="/consultation">Consultation</Link>
       <Link to="/contact" className="nav-cta">Start a project <ArrowRight size={15} /></Link>
     </nav>
   </header>
@@ -220,7 +236,7 @@ function SiteNav() {
 
 function SiteFooter() {
   const { studio } = usePublicStudio()
-  return <footer className="site-footer"><div className="wrap footer-content"><Brand light /><p>{studio?.about_text || 'Good work, made with intention.'}<br />{studio?.location || 'Lagos & everywhere.'}</p><div className="footer-explore"><span>EXPLORE</span><Link to="/portfolio">Selected work</Link><Link to="/#services">What we do</Link><Link to="/#studio">The studio</Link><Link to="/blog">Studio notes</Link></div><div className="footer-contact"><span>LET’S TALK</span><a href="mailto:specificvisuals09@gmail.com">specificvisuals09@gmail.com</a><Link to="/contact">Start a project <ArrowRight size={13} /></Link><Link to="/sign-in?returnTo=%2Fstudio">Studio sign in <ArrowRight size={13} /></Link><Link to="/sign-in?returnTo=%2Fportal">Client sign in <ArrowRight size={13} /></Link></div><small>© {new Date().getFullYear()} {studio?.studio_name || 'GLYPH Creative Studio'} <span>INDEPENDENT IN SPIRIT. INTENTIONAL BY DESIGN.</span></small></div></footer>
+  return <footer className="site-footer"><div className="wrap footer-content"><Brand light /><p>{studio?.about_text || 'Good work, made with intention.'}<br />{studio?.location || 'Lagos & everywhere.'}</p><div className="footer-explore"><span>EXPLORE</span><Link to="/portfolio">Selected work</Link><Link to="/#services">What we do</Link><Link to="/#studio">The studio</Link><Link to="/blog">Studio notes</Link><Link to="/resources">Resources</Link><Link to="/consultation">Consultation</Link></div><div className="footer-contact"><span>LET’S TALK</span><a href={`mailto:${publicContactEmail}`}>{publicContactEmail}</a><a href="https://www.instagram.com/glyphstudioss" target="_blank" rel="noreferrer">Instagram <ArrowRight size={13} /></a><a href="https://www.facebook.com/glyph.stud" target="_blank" rel="noreferrer">Facebook <ArrowRight size={13} /></a><Link to="/contact">Start a project <ArrowRight size={13} /></Link><Link to="/sign-in?returnTo=%2Fstudio">Studio sign in <ArrowRight size={13} /></Link><Link to="/sign-in?returnTo=%2Fportal">Client sign in <ArrowRight size={13} /></Link></div><small>© {new Date().getFullYear()} {studio?.studio_name || 'GLYPH Creative Studio'} <span>INDEPENDENT IN SPIRIT. INTENTIONAL BY DESIGN.</span></small></div></footer>
 }
 
 function PublicHome() {
@@ -272,7 +288,7 @@ function PublicHome() {
       </section>
       <section className="services-section" id="services"><div className="wrap services-layout"><div><p className="kicker">02 / WHAT WE DO</p><h2>Small studio.<br /><em>Wide lens.</em></h2><p className="section-copy">From the first sketch to the final frame, we bring clarity and character to every part of your story.</p><Link className="button button-outline" to="/contact">Let’s work together <ArrowRight size={16} /></Link></div><div className="service-list">{(studio?.services?.length ? studio.services : services).map((service, i) => <div className="service-row" key={service}><span>{String(i + 1).padStart(2, '0')}</span><b>{service}</b><ArrowRight size={17} /></div>)}</div></div><img className="service-shape" src={publicAsset('assets/glyph-shapes.png')} alt="" /></section>
       <section className="studio-note wrap" id="studio"><div className="note-symbol"><span>G.</span><img src={publicAsset('assets/glyph-wave.jpg')} alt="" /></div><div><p className="kicker">03 / THE STUDIO</p><h2>Good ideas need<br />good <em>company.</em></h2><p>{studio?.about_text || 'GLYPH is an independent creative studio partnering with ambitious people to build thoughtful brands and vivid visual worlds.'}</p><Link className="button button-outline" to="/contact">A little about your project <ArrowRight size={16} /></Link></div><div className="note-aside"><span>THOUGHTFUL<br />BY NATURE.</span><b>✳</b><span>FEARLESS<br />IN EXECUTION.</span></div></section>
-      <section className="studio-process wrap"><div className="section-head"><div><p className="kicker">04 / THE GLYPH CLARITY PLAN</p><h2>A clear path to your<br />next chapter.</h2></div></div><div className="process-grid"><article><span>01 / FIRST CONVERSATION</span><h3>Let’s talk.</h3><p>Book a free discovery call. Tell us about your brand and your goals.</p></article><article><span>02 / YOUR DIRECTION</span><h3>Find your direction.</h3><p>Get your custom creative plan, with a clear scope and timeline.</p></article><article><span>03 / THOUGHTFUL MAKING</span><h3>We create. You shine.</h3><p>We create, refine with you, and help you launch with confidence.</p></article></div></section>
+      <section className="studio-process wrap"><div className="section-head"><div><p className="kicker">04 / THE GLYPH CLARITY PLAN</p><h2>A clear path to your<br />next chapter.</h2></div></div><div className="process-grid"><article><span>01 / FIRST CONVERSATION</span><h3>Let’s talk.</h3><p>Book a consultation and tell us about your brand and your goals. <Link className="quiet-link" to="/consultation">Book a consultation <ArrowRight size={13} /></Link></p></article><article><span>02 / YOUR DIRECTION</span><h3>Find your direction.</h3><p>Get your custom creative plan, with a clear scope and timeline.</p></article><article><span>03 / THOUGHTFUL MAKING</span><h3>We create. You shine.</h3><p>We create, refine with you, and help you launch with confidence.</p></article></div></section>
       <section className="home-notes wrap"><div className="section-head"><div><p className="kicker">05 / STUDIO NOTES</p><h2>Ideas to take<br />with you.</h2></div><Link className="quiet-link" to="/blog">All notes <ArrowRight size={15} /></Link></div>{noteError && <p className="notice-error">{noteError}</p>}<Link className="home-note-feature" to={latestNote ? `/blog/${latestNote.slug}` : '/blog'}><img src={latestNote ? blogCover(latestNote, 0) : publicAsset('assets/glyph-notes-cover.jpg')} alt={latestNote ? `Cover image for ${latestNote.title}` : 'Brand identity before-and-after illustration'} loading="lazy" /><div><p className="kicker">BRAND THINKING / FIELD NOTES</p><h3>{latestNote?.title || 'Good ideas for the work you’re building.'}</h3><p>{latestNote?.excerpt || 'Clear, practical notes on making your brand easier to see, trust, and choose.'}</p><span>Read the story <ArrowRight size={15} /></span></div></Link></section>
       <section className="home-newsletter wrap"><div><p className="kicker">A CLEARER NEXT STEP</p><h2>Ideas for your<br />next chapter.</h2><p>Occasional, useful notes for making your brand easier to trust.</p></div><NewsletterForm /></section>
       <section className="closing-cta"><div className="wrap cta-inner"><p className="kicker">HAVE A GOOD ONE IN MIND?</p><h2>Let’s make it<br /><em>real.</em></h2><Link className="button button-dark" to="/contact">Start a project <ArrowRight size={17} /></Link><div className="cta-star">✳</div></div></section>
@@ -453,6 +469,7 @@ function ConsultationBooking({ post }) {
 }
 
 function StandaloneConsultationPage() {
+  usePageTitle('Book a consultation — GLYPH Studio')
   const { studio, error: studioError } = usePublicStudio()
   const [post, setPost] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -489,6 +506,12 @@ function StandaloneConsultationPage() {
     <p className="kicker">{studio?.studio_name || 'GLYPH STUDIO'} / CONSULTATION</p>
     <h1>Thoughtful direction for your next step.</h1>
     <p>Choose a session, set a time that works for you, and get clear guidance from the studio.</p>
+    <div className="consultation-details">
+      <article><span>WHO IT IS WITH</span><p>A focused session with Glyph Studio on your brand, website or creative direction.</p></article>
+      <article><span>WHAT HAPPENS</span><p>We look at where you are, talk through the decisions in front of you, and leave you with clear next steps.</p></article>
+      <article><span>FORMAT &amp; TIMEZONE</span><p>Sessions are online. Your exact meeting link and confirmed time are sent by email after booking. Times are in Africa/Lagos.</p></article>
+      <article><span>RESCHEDULING</span><p>Need a different time? Reply to your confirmation email at least 24 hours ahead and we will arrange a new slot.</p></article>
+    </div>
     {loading ? <p className="loading-copy">Loading consultation options…</p> : error
       ? <p className="notice-error" role="alert">{error}</p>
       : <ConsultationBooking post={post} />}
@@ -583,6 +606,69 @@ function SharedPaidDocumentPage() {
     {loading ? <p className="loading-copy">Loading the guide…</p> : error
       ? <p className="notice-error" role="alert">{error}</p>
       : <PaidDocumentOffer post={post} />}
+  </main><SiteFooter /></div>
+}
+
+function ResourcesPage() {
+  usePageTitle('Resources & PDF guides — GLYPH Studio')
+  const { studio, error: studioError } = usePublicStudio()
+  const [posts, setPosts] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    if (!studio?.workspace_id) return () => { active = false }
+    if (!supabase) {
+      setPosts([])
+      setError(supabaseConfigMessage)
+      return () => { active = false }
+    }
+    supabase.from('blog_posts')
+      .select('id, title, slug, excerpt, cover_image_url, published_at, document_title, document_ngn_price, document_usd_price')
+      .eq('workspace_id', studio.workspace_id)
+      .eq('status', 'published')
+      .not('document_title', 'is', null)
+      .order('published_at', { ascending: false })
+      .then(({ data, error: queryError }) => {
+        if (!active) return
+        if (queryError) {
+          setError(queryError.message)
+          setPosts([])
+          return
+        }
+        setError('')
+        setPosts((data || []).filter((post) => String(post.document_title || '').trim()))
+      })
+    return () => { active = false }
+  }, [studio?.workspace_id])
+
+  return <div className="public-site marketing-site"><SiteNav /><main className="wrap editorial-standalone-page resources-page">
+    <p className="kicker">{studio?.studio_name || 'GLYPH STUDIO'} / RESOURCES</p>
+    <h1>Practical guides for your next step.</h1>
+    <p>Downloadable PDF guides from the studio, each paired with the article behind it. Pay securely and the download unlocks after payment is confirmed.</p>
+    {studioError && <p className="notice-error" role="alert">{studioError}</p>}
+    {error && <p className="notice-error" role="alert">{error}</p>}
+    {posts === null && !error ? <p className="loading-copy">Loading guides…</p> : posts?.length ? <div className="resources-grid">
+      {posts.map((post, index) => <article className="resource-card" key={post.id}>
+        <img src={blogCover(post, index)} alt={`Cover image for ${post.title}`} loading="lazy" />
+        <div>
+          <p className="kicker">PDF GUIDE</p>
+          <h2>{cleanGuideTitle(post.document_title) || post.title}</h2>
+          <p className="resource-related">From the article: <Link to={`/blog/${post.slug}`}>{post.title}</Link></p>
+          {post.excerpt && <p>{post.excerpt}</p>}
+          <p className="resource-price">₦{Number(post.document_ngn_price).toLocaleString()} / ${Number(post.document_usd_price).toLocaleString()}</p>
+          <div className="resource-actions">
+            <Link className="button button-dark" to={`/guide/${post.id}`}>Get the guide <ArrowRight size={15} /></Link>
+            <Link className="quiet-link" to={`/blog/${post.slug}`}>Read the article <ArrowRight size={14} /></Link>
+          </div>
+        </div>
+      </article>)}
+    </div> : !error && <div className="resources-empty">
+      <BookOpen size={24} />
+      <h2>Guides are on the way.</h2>
+      <p>Our first downloadable guides will appear here soon. In the meantime, explore the studio notes or book a consultation.</p>
+      <div className="resource-actions"><Link className="button button-dark" to="/blog">Read the blog <ArrowRight size={15} /></Link><Link className="quiet-link" to="/consultation">Book a consultation <ArrowRight size={14} /></Link></div>
+    </div>}
   </main><SiteFooter /></div>
 }
 
@@ -825,6 +911,7 @@ function WorkCard({ item, index }) {
 }
 
 function Portfolio() {
+  usePageTitle('Selected work — GLYPH Studio')
   const { studio, error: studioError } = usePublicStudio()
   const [items, setItems] = useState(null)
   const [error, setError] = useState('')
@@ -843,7 +930,7 @@ function Portfolio() {
     .filter((group) => group.projects.length)
   return <div className="public-site marketing-site"><SiteNav /><main className="wrap portfolio-page">{studioError && <p className="notice-error">{studioError}</p>}
     <p className="kicker">{studio?.studio_name || 'GLYPH'} / SELECTED WORK</p>
-    <h1>Selected<br /><em>work.</em></h1>
+    <h1>{'Selected '}<br /><em>work.</em></h1>
     <p className="portfolio-lede">{studio?.about_text || 'Each project is a collaboration, a point of view, and a little piece of the world we want to see.'}</p>
     {error && <p className="notice-error">{error}</p>}
     {items === null ? <div className="work-empty">Gathering the work…</div> : items.length ? groupedItems.map(({ segment, projects }) => <section className="portfolio-segment" key={segment}>
@@ -888,6 +975,7 @@ function PortfolioDetail() {
 }
 
 function Contact() {
+  usePageTitle('Start a project — GLYPH Studio')
   const { studio } = usePublicStudio()
   const { user, signUp } = useAuth()
   const navigate = useNavigate()
@@ -983,7 +1071,7 @@ function Contact() {
         <h1>Tell us what<br />you’re <em>dreaming.</em></h1>
         <p>Give {studio?.studio_name || 'the studio'} the short version. We’ll take it from there.</p>
         <div className="contact-mark"><span>MAKE YOUR MARK.</span><img src={publicAsset('assets/glyph-wave.jpg')} alt="" /></div>
-        <a className="contact-email" href="mailto:specificvisuals09@gmail.com">specificvisuals09@gmail.com <ArrowRight size={14} /></a>
+        <a className="contact-email" href={`mailto:${publicContactEmail}`}>{publicContactEmail} <ArrowRight size={14} /></a>
         <p className="contact-location">{studio?.location || 'Lagos & everywhere.'}</p>
       </div>
       <div className="contact-form panel">
@@ -996,6 +1084,9 @@ function Contact() {
         </div> : <>
           <p className="contact-form-title">A good place to start.</p>
           <p className="kicker">YOUR PROJECT / YOUR NEXT CHAPTER</p>
+          <div className="contact-alternatives">
+            <p>Prefer a simpler first step? Email us at <a href={`mailto:${publicContactEmail}`}>{publicContactEmail}</a> or <Link to="/consultation">book a consultation</Link> — no account needed. The form below creates a client account so you can track your project from brief to delivery.</p>
+          </div>
           <form onSubmit={submit}>
             <label>Your name<input name="name" required maxLength="120" autoComplete="name" placeholder="What should we call you?" /></label>
             <label>Your email<input name="email" required type="email" maxLength="254" autoComplete="email" placeholder="you@company.com" value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} /></label>
@@ -5036,6 +5127,7 @@ function App() {
     <Route path="/blog" element={<BlogPage />} />
     <Route path="/blog/:slug" element={<BlogPage />} />
     <Route path="/consultation" element={<StandaloneConsultationPage />} />
+    <Route path="/resources" element={<ResourcesPage />} />
     <Route path="/guide/:postId" element={<SharedPaidDocumentPage />} />
     <Route path="/newsletter/confirm" element={<NewsletterAction />} />
     <Route path="/newsletter/unsubscribe" element={<NewsletterAction />} />
