@@ -952,9 +952,9 @@ function BlogPage() {
 }
 
 const homeWorkSamples = [
-  { title: 'Clear, characterful brands', service: '01 / IDENTITY', summary: 'Made to feel like you.', image: 'glyph-work-brand.jpg', href: '/contact' },
-  { title: 'A point of view', service: '02 / IMAGE', summary: 'Visuals that give good ideas a point of view.', image: 'glyph-work-image.jpg', href: '/portfolio' },
-  { title: 'Stories in motion', service: '03 / MOTION', summary: 'Moving stories, shaped around the idea.', image: 'glyph-work-motion.jpg', href: '/contact' },
+  { title: 'Clear, characterful brands', service: '01 / IDENTITY', summary: 'Made to feel like you.', image: 'assets/glyph-work-brand.jpg', href: '/contact' },
+  { title: 'A point of view', service: '02 / IMAGE', summary: 'Visuals that give good ideas a point of view.', image: 'assets/glyph-work-image.jpg', href: '/portfolio' },
+  { title: 'Stories in motion', service: '03 / MOTION', summary: 'Moving stories, shaped around the idea.', image: 'assets/glyph-work-motion.jpg', href: '/contact' },
 ]
 
 function WorkCard({ item, index }) {

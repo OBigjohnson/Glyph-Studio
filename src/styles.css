@@ -3538,3 +3538,25 @@ body:has(.client-portal) { background: #06080c; }
   .sticky-mobile-cta{bottom:calc(12px + env(safe-area-inset-bottom));border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
   .sticky-mobile-cta a{border-radius:10px}
 }
+
+/* QA fix (2026-12-14): nav CTA contrast + blog feature CTA size */
+.marketing-site .nav-cta{color:#fff!important}
+.marketing-site .blog-featured-copy :is(a,span){font-size:16px;font-weight:600}
+.marketing-site .home-note-feature > div > span{font-size:15px;font-weight:600}
+/* QA fix 2: beat older specific rules that kept body text at 11-13px */
+.marketing-site .home-intro > div > p,
+.marketing-site .work-card > p:last-child,
+.marketing-site .home-note-feature > div > p:not(.kicker),
+.marketing-site .studio-note > div > p,
+.marketing-site .home-newsletter > div > p:last-child,
+.marketing-site .process-grid article > p{font-size:17px;line-height:1.7}
+.marketing-site .quiet-link{font-size:15px;font-weight:600}
+.marketing-site .work-section-aside,
+.marketing-site .process-grid article > span,
+.marketing-site .closing-cta > span{font-size:12px;letter-spacing:.1em}
+.marketing-site .home-newsletter small{font-size:13px}
+.marketing-site .studio-note > div:nth-child(2) > p:not(.kicker),
+.marketing-site section.home-newsletter > div > p:not(.kicker){font-size:17px;line-height:1.7}
+.marketing-site :is(.footer-contact,.footer-explore) > span{font-size:12px;letter-spacing:.1em}
+.marketing-site .footer-newsletter > div > span{font-size:15px;line-height:1.6}
+.marketing-site .footer-newsletter > div > b{font-size:18px}
