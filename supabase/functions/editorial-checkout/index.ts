@@ -117,6 +117,38 @@ Deno.serve(async (request) => {
       return response({ purchase: { ...publicPurchase, studio_name: workspace?.studio_name || 'GLYPH Studio', download_url: downloadUrl } })
     }
 
+    if (body.action === 'free-download') {
+      const freeSlug = typeof body.post_slug === 'string' ? body.post_slug.trim() : ''
+      const freeEmail = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(freeSlug)) return response({ error: 'Choose a valid blog post.' }, 400)
+      if (!validEmail(freeEmail)) return response({ error: 'Enter a valid email address.' }, 400)
+      const { data: freePost, error: freePostError } = await supabase
+        .from('blog_posts')
+        .select('id, workspace_id, status, document_storage_path, document_title, document_ngn_price, document_usd_price')
+        .eq('slug', freeSlug)
+        .eq('status', 'published')
+        .maybeSingle()
+      if (freePostError) throw new Error(`Could not load this blog post: ${freePostError.message}`)
+      if (!freePost?.document_storage_path || !freePost.document_title
+        || Number(freePost.document_ngn_price) !== 0
+        || Number(freePost.document_usd_price) !== 0) {
+        return response({ error: 'This post does not have a free document available.' }, 404)
+      }
+      const { error: freeNewsletterError } = await supabase.from('newsletter_subscribers').upsert({
+        workspace_id: freePost.workspace_id,
+        email: freeEmail,
+        confirmed_at: new Date().toISOString(),
+      }, { onConflict: 'workspace_id,email', ignoreDuplicates: true })
+      if (freeNewsletterError) {
+        throw new Error(`Could not add this email to the mailing list: ${freeNewsletterError.message}`)
+      }
+      const signed = await supabase.storage
+        .from('paid-blog-documents')
+        .createSignedUrl(freePost.document_storage_path, 300, { download: true })
+      if (signed.error) throw new Error(`Could not prepare the document download: ${signed.error.message}`)
+      return response({ download_url: signed.data.signedUrl })
+    }
+
     if (body.action !== 'checkout') return response({ error: 'Choose a valid purchase action.' }, 400)
     const postSlug = typeof body.post_slug === 'string' ? body.post_slug.trim() : ''
     const purchaseType = body.purchase_type

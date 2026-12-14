@@ -239,12 +239,35 @@ function SiteFooter() {
   return <footer className="site-footer"><div className="wrap footer-content"><Brand light /><p>{studio?.about_text || 'Good work, made with intention.'}<br />{studio?.location || 'Lagos & everywhere.'}</p><div className="footer-explore"><span>EXPLORE</span><Link to="/portfolio">Selected work</Link><Link to="/#services">What we do</Link><Link to="/#studio">The studio</Link><Link to="/blog">Studio notes</Link><Link to="/resources">Resources</Link><Link to="/consultation">Consultation</Link></div><div className="footer-contact"><span>LET’S TALK</span><a href={`mailto:${publicContactEmail}`}>{publicContactEmail}</a><a href="https://www.instagram.com/glyphstudioss" target="_blank" rel="noreferrer">Instagram <ArrowRight size={13} /></a><a href="https://www.facebook.com/glyph.stud" target="_blank" rel="noreferrer">Facebook <ArrowRight size={13} /></a><Link to="/contact">Start a project <ArrowRight size={13} /></Link><Link to="/sign-in?returnTo=%2Fstudio">Studio sign in <ArrowRight size={13} /></Link><Link to="/sign-in?returnTo=%2Fportal">Client sign in <ArrowRight size={13} /></Link></div><small>© {new Date().getFullYear()} {studio?.studio_name || 'GLYPH Creative Studio'} <span>INDEPENDENT IN SPIRIT. INTENTIONAL BY DESIGN.</span></small></div></footer>
 }
 
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal:not(.in)')
+    if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('in')); return undefined }
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.12 })
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  })
+}
+
+function StickyMobileCta() {
+  const [show, setShow] = useState(false)
+  const [dismissed, setDismissed] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 560)
+    onScroll(); window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  if (dismissed || !show) return null
+  return <div className="sticky-mobile-cta"><Link to="/blog/the-brand-clarity-checklist-15-checks-before-you-spend-on-design">Free checklist</Link><Link className="sticky-cta-primary" to="/consultation">Book consultation</Link><button aria-label="Dismiss" onClick={() => setDismissed(true)}><X size={16} /></button></div>
+}
+
 function PublicHome() {
   const { studio, error: studioError } = usePublicStudio()
   const [work, setWork] = useState([])
   const [loadError, setLoadError] = useState('')
   const [latestNote, setLatestNote] = useState(null)
   const [noteError, setNoteError] = useState('')
+  useReveal()
   useEffect(() => {
     if (!supabase) return
     supabase.from('portfolio_items').select('id, slug, title, service, summary, cover_path, featured').eq('published', true).order('featured', { ascending: false }).order('created_at', { ascending: false }).limit(3)
@@ -273,27 +296,30 @@ function PublicHome() {
     <main>
       {studioError && <p className="wrap notice-error">{studioError}</p>}
       <section className="hero wrap">
-        <div className="hero-copy"><p className="kicker"><i /> {studio?.tagline || 'INDEPENDENT CREATIVE STUDIO'} · {studio?.location || 'LAGOS & EVERYWHERE'}</p><h1>{(studio?.hero_title || 'Ideas into\nidentity.').split('\n').map((line, index) => <React.Fragment key={`${line}-${index}`}>{index > 0 && <br />}{index === 0 ? line : <em>{line}</em>}</React.Fragment>)}</h1><p className="hero-lede">{studio?.hero_subtitle || 'We shape brands, images and moving stories for people building something that matters.'}</p><div className="hero-actions"><Link className="button button-yellow" to="/portfolio">Explore our work <ArrowRight size={17} /></Link><Link className="button button-outline" to="/contact">Start a project <ArrowRight size={15} /></Link></div></div>
-        <div className="hero-visual" aria-label="Blue motion artwork"><div className="visual-frame"><img src={publicAsset('assets/glyph-wave.jpg')} alt="Luminous blue glass forms flowing across a dark studio floor" /></div></div>
+        <div className="hero-copy"><p className="kicker"><i /> GLYPH STUDIO — LAGOS &amp; EVERYWHERE</p><h1>Bring us any creative problem.<br /><em>Leave with a system that sells.</em></h1><p className="hero-lede">Brand, campaign design and websites for businesses, schools and ministries that want to be seen, trusted and chosen. 6 years of craft, Adobe Suite, remote and global.</p><div className="hero-actions"><Link className="button button-yellow" to="/consultation">Book a consultation <ArrowRight size={17} /></Link><Link className="button button-outline" to="/blog/the-brand-clarity-checklist-15-checks-before-you-spend-on-design">Get the free checklist <ArrowRight size={15} /></Link></div></div>
+        <div className="hero-visual hero-marquee" aria-label="Glyph Studio portfolio work">
+          {[0, 1].map((row) => <div className={`marquee-row marquee-row-${row}`} key={row}><div className="marquee-track">{[...(work.length ? work : homeWorkSamples), ...(work.length ? work : homeWorkSamples), ...(work.length ? work : homeWorkSamples), ...(work.length ? work : homeWorkSamples)].map((item, index) => <figure className="marquee-card" key={`${row}-${index}`}><img src={item.cover_url || publicAsset(item.image || `assets/glyph-work-${['brand', 'image', 'motion'][index % 3]}.jpg`)} alt={item.title || 'Glyph Studio design'} loading={index < 2 ? 'eager' : 'lazy'} /><figcaption>{item.title}</figcaption></figure>)}</div></div>)}
+        </div>
       </section>
-      <section className="studio-pillars wrap" aria-label="How the studio works">
+      <section className="proof-strip wrap reveal" aria-label="Glyph Studio at a glance"><span>6 years experience</span><span>Brand · Campaign · Website</span><span>Guides from ₦2,000</span><span>Consultations from ₦10,000</span><span>Lagos &amp; everywhere</span></section>
+      <section className="studio-pillars wrap reveal" aria-label="How the studio works">
         <article><span>01</span><h2>BRAND</h2><Link to="/contact" aria-label="Explore brand identity">↗</Link></article>
         <article><span>02</span><h2>IMAGE</h2><Link to="/portfolio" aria-label="Explore image-making">↗</Link></article>
         <article><span>03</span><h2>MOTION</h2><Link to="/contact" aria-label="Explore motion work">↗</Link></article>
       </section>
-      <section className="home-intro wrap"><p className="kicker">A STUDIO WITH INTENTION</p><div><h2>Good design doesn’t just look different.<br />It makes you <em>feel something.</em></h2><p>We turn thoughtful ideas into distinctive brands, vivid images and digital experiences. Clear in purpose. Full of character.</p></div></section>
-      <section className="work-section wrap" id="work"><div className="section-head"><div><p className="kicker">OUR CREATIVE PRACTICE</p><h2>Distinct by<br /><em>design.</em></h2></div><span className="work-section-aside">BRAND / IMAGE / MOTION</span></div>
+      <section className="home-intro wrap reveal"><p className="kicker">A STUDIO WITH INTENTION</p><div><h2>Good design doesn’t just look different.<br />It makes you <em>feel something.</em></h2><p>We turn thoughtful ideas into distinctive brands, vivid images and digital experiences. Clear in purpose. Full of character.</p></div></section>
+      <section className="work-section wrap reveal" id="work"><div className="section-head"><div><p className="kicker">OUR CREATIVE PRACTICE</p><h2>Distinct by<br /><em>design.</em></h2></div><span className="work-section-aside">BRAND / IMAGE / MOTION</span></div>
         {loadError && <p className="notice-error">{loadError}</p>}
         <div className="work-grid">{(work.length ? work : homeWorkSamples).map((item, index) => <WorkCard key={item.id || item.title} item={item} index={index} />)}</div>
       </section>
-      <section className="services-section" id="services"><div className="wrap services-layout"><div><p className="kicker">02 / WHAT WE DO</p><h2>Small studio.<br /><em>Wide lens.</em></h2><p className="section-copy">From the first sketch to the final frame, we bring clarity and character to every part of your story.</p><Link className="button button-outline" to="/contact">Let’s work together <ArrowRight size={16} /></Link></div><div className="service-list">{(studio?.services?.length ? studio.services : services).map((service, i) => <div className="service-row" key={service}><span>{String(i + 1).padStart(2, '0')}</span><b>{service}</b><ArrowRight size={17} /></div>)}</div></div><img className="service-shape" src={publicAsset('assets/glyph-shapes.png')} alt="" /></section>
-      <section className="studio-note wrap" id="studio"><div className="note-symbol"><span>G.</span><img src={publicAsset('assets/glyph-wave.jpg')} alt="" /></div><div><p className="kicker">03 / THE STUDIO</p><h2>Good ideas need<br />good <em>company.</em></h2><p>{studio?.about_text || 'GLYPH is an independent creative studio partnering with ambitious people to build thoughtful brands and vivid visual worlds.'}</p><Link className="button button-outline" to="/contact">A little about your project <ArrowRight size={16} /></Link></div><div className="note-aside"><span>THOUGHTFUL<br />BY NATURE.</span><b>✳</b><span>FEARLESS<br />IN EXECUTION.</span></div></section>
-      <section className="studio-process wrap"><div className="section-head"><div><p className="kicker">04 / THE GLYPH CLARITY PLAN</p><h2>A clear path to your<br />next chapter.</h2></div></div><div className="process-grid"><article><span>01 / FIRST CONVERSATION</span><h3>Let’s talk.</h3><p>Book a consultation and tell us about your brand and your goals. <Link className="quiet-link" to="/consultation">Book a consultation <ArrowRight size={13} /></Link></p></article><article><span>02 / YOUR DIRECTION</span><h3>Find your direction.</h3><p>Get your custom creative plan, with a clear scope and timeline.</p></article><article><span>03 / THOUGHTFUL MAKING</span><h3>We create. You shine.</h3><p>We create, refine with you, and help you launch with confidence.</p></article></div></section>
-      <section className="home-notes wrap"><div className="section-head"><div><p className="kicker">05 / STUDIO NOTES</p><h2>Ideas to take<br />with you.</h2></div><Link className="quiet-link" to="/blog">All notes <ArrowRight size={15} /></Link></div>{noteError && <p className="notice-error">{noteError}</p>}<Link className="home-note-feature" to={latestNote ? `/blog/${latestNote.slug}` : '/blog'}><img src={latestNote ? blogCover(latestNote, 0) : publicAsset('assets/glyph-notes-cover.jpg')} alt={latestNote ? `Cover image for ${latestNote.title}` : 'Brand identity before-and-after illustration'} loading="lazy" /><div><p className="kicker">BRAND THINKING / FIELD NOTES</p><h3>{latestNote?.title || 'Good ideas for the work you’re building.'}</h3><p>{latestNote?.excerpt || 'Clear, practical notes on making your brand easier to see, trust, and choose.'}</p><span>Read the story <ArrowRight size={15} /></span></div></Link></section>
-      <section className="home-newsletter wrap"><div><p className="kicker">A CLEARER NEXT STEP</p><h2>Ideas for your<br />next chapter.</h2><p>Occasional, useful notes for making your brand easier to trust.</p></div><NewsletterForm /></section>
+      <section className="services-section reveal" id="services"><div className="wrap services-layout"><div><p className="kicker">02 / WHAT WE DO</p><h2>Small studio.<br /><em>Wide lens.</em></h2><p className="section-copy">From the first sketch to the final frame, we bring clarity and character to every part of your story.</p><Link className="button button-outline" to="/contact">Let’s work together <ArrowRight size={16} /></Link></div><div className="service-list">{(studio?.services?.length ? studio.services : services).map((service, i) => <div className="service-row" key={service}><span>{String(i + 1).padStart(2, '0')}</span><b>{service}</b><ArrowRight size={17} /></div>)}</div></div><img className="service-shape" src={publicAsset('assets/glyph-shapes.png')} alt="" /></section>
+      <section className="studio-note wrap reveal" id="studio"><div className="note-symbol"><span>G.</span><img src={publicAsset('assets/glyph-wave.jpg')} alt="" /></div><div><p className="kicker">03 / THE STUDIO</p><h2>Good ideas need<br />good <em>company.</em></h2><p>{studio?.about_text || 'GLYPH is an independent creative studio partnering with ambitious people to build thoughtful brands and vivid visual worlds.'}</p><Link className="button button-outline" to="/contact">A little about your project <ArrowRight size={16} /></Link></div><div className="note-aside"><span>THOUGHTFUL<br />BY NATURE.</span><b>✳</b><span>FEARLESS<br />IN EXECUTION.</span></div></section>
+      <section className="studio-process wrap reveal"><div className="section-head"><div><p className="kicker">04 / THE GLYPH CLARITY PLAN</p><h2>A clear path to your<br />next chapter.</h2></div></div><div className="process-grid"><article><span>01 / FIRST CONVERSATION</span><h3>Let’s talk.</h3><p>Book a consultation and tell us about your brand and your goals. <Link className="quiet-link" to="/consultation">Book a consultation <ArrowRight size={13} /></Link></p></article><article><span>02 / YOUR DIRECTION</span><h3>Find your direction.</h3><p>Get your custom creative plan, with a clear scope and timeline.</p></article><article><span>03 / THOUGHTFUL MAKING</span><h3>We create. You shine.</h3><p>We create, refine with you, and help you launch with confidence.</p></article></div></section>
+      <section className="home-notes wrap reveal"><div className="section-head"><div><p className="kicker">05 / STUDIO NOTES</p><h2>Ideas to take<br />with you.</h2></div><Link className="quiet-link" to="/blog">All notes <ArrowRight size={15} /></Link></div>{noteError && <p className="notice-error">{noteError}</p>}<Link className="home-note-feature" to={latestNote ? `/blog/${latestNote.slug}` : '/blog'}><img src={latestNote ? blogCover(latestNote, 0) : publicAsset('assets/glyph-notes-cover.jpg')} alt={latestNote ? `Cover image for ${latestNote.title}` : 'Brand identity before-and-after illustration'} loading="lazy" /><div><p className="kicker">BRAND THINKING / FIELD NOTES</p><h3>{latestNote?.title || 'Good ideas for the work you’re building.'}</h3><p>{latestNote?.excerpt || 'Clear, practical notes on making your brand easier to see, trust, and choose.'}</p><span>Read the story <ArrowRight size={15} /></span></div></Link></section>
+      <section className="home-newsletter wrap reveal"><div><p className="kicker">A CLEARER NEXT STEP</p><h2>Ideas for your<br />next chapter.</h2><p>Occasional, useful notes for making your brand easier to trust.</p></div><NewsletterForm /></section>
       <section className="closing-cta"><div className="wrap cta-inner"><p className="kicker">HAVE A GOOD ONE IN MIND?</p><h2>Let’s make it<br /><em>real.</em></h2><Link className="button button-dark" to="/contact">Start a project <ArrowRight size={17} /></Link><div className="cta-star">✳</div></div></section>
     </main>
-    <SiteFooter />
+    <SiteFooter /><StickyMobileCta />
   </div>
 }
 
@@ -405,6 +431,19 @@ function lagosDateTimeLocal(date) {
     minute: '2-digit',
     hourCycle: 'h23',
   }).format(date).replace(' ', 'T')
+}
+
+function isFreeDocument(post) {
+  return Number(post?.document_ngn_price) === 0 && Number(post?.document_usd_price) === 0
+}
+
+async function requestFreeDocumentDownload(payload) {
+  if (!supabase) throw new Error(supabaseConfigMessage)
+  const { data, error } = await supabase.functions.invoke('editorial-checkout', { body: payload })
+  if (error) throw new Error(await edgeFunctionError(error, 'Could not prepare your free download.'))
+  if (data?.error) throw new Error(data.error)
+  if (typeof data?.download_url !== 'string') throw new Error('The download link could not be prepared.')
+  return data.download_url
 }
 
 async function requestEditorialCheckout(payload) {
@@ -522,7 +561,9 @@ function PaidDocumentOffer({ post }) {
   const [currency, setCurrency] = useState('NGN')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [downloadUrl, setDownloadUrl] = useState('')
   const amount = currency === 'NGN' ? post.document_ngn_price : post.document_usd_price
+  const free = isFreeDocument(post)
 
   async function submit(event) {
     event.preventDefault()
@@ -530,6 +571,16 @@ function PaidDocumentOffer({ post }) {
     setBusy(true)
     setError('')
     try {
+      if (free) {
+        const url = await requestFreeDocumentDownload({
+          action: 'free-download',
+          post_slug: post.slug,
+          email,
+        })
+        setDownloadUrl(url)
+        setBusy(false)
+        return
+      }
       await requestEditorialCheckout({
         action: 'checkout',
         purchase_type: 'document',
@@ -544,17 +595,18 @@ function PaidDocumentOffer({ post }) {
   }
 
   return <section id="paid-document" className="editorial-offer-card editorial-document-offer">
-    <p className="kicker">GO DEEPER / PAID DOWNLOAD</p>
+    <p className="kicker">{free ? 'GO DEEPER / FREE DOWNLOAD' : 'GO DEEPER / PAID DOWNLOAD'}</p>
     <h3><FileText size={19} /> {post.document_title}</h3>
-    <p>Pay securely to receive a receipt and download the PDF to your device.</p>
+    <p>{free ? 'This PDF is free. Enter your email and download it straight to your device — no payment needed.' : 'Pay securely to receive a receipt and download the PDF to your device.'}</p>
     <form onSubmit={submit}>
-      <label>Pay in<select value={currency} onChange={(event) => setCurrency(event.target.value)}><option value="NGN">Nigerian naira (NGN)</option><option value="USD">US dollars (USD)</option></select></label>
-      <label>Email for your receipt and download link<input name="email" type="email" required maxLength="320" autoComplete="email" /></label>
+      {!free && <label>Pay in<select value={currency} onChange={(event) => setCurrency(event.target.value)}><option value="NGN">Nigerian naira (NGN)</option><option value="USD">US dollars (USD)</option></select></label>}
+      <label>{free ? 'Email for your download' : 'Email for your receipt and download link'}<input name="email" type="email" required maxLength="320" autoComplete="email" /></label>
       <small className="muted-copy">By continuing, you’ll receive occasional GLYPH Studio email updates unless you’ve previously unsubscribed. Unsubscribe any time.</small>
       {error && <span className="newsletter-feedback newsletter-error" role="alert">{error}</span>}
-      <button className="button button-dark" disabled={busy}>{busy ? 'Opening secure checkout…' : `Pay ${currency === 'NGN' ? '₦' : '$'}${Number(amount).toLocaleString()} and download`} <ArrowRight size={15} /></button>
+      <button className="button button-dark" disabled={busy}>{busy ? (free ? 'Preparing your download…' : 'Opening secure checkout…') : free ? 'Download free PDF' : `Pay ${currency === 'NGN' ? '₦' : '$'}${Number(amount).toLocaleString()} and download`} <ArrowRight size={15} /></button>
     </form>
-    <p className="muted-copy">The secure download is available after the payment gateway confirms your payment.</p>
+    {downloadUrl && <p className="newsletter-feedback" role="status">Your free PDF is ready: <a href={downloadUrl}>download it now</a> (link valid for a few minutes).</p>}
+    <p className="muted-copy">{free ? 'Free from GLYPH Studio — share it with someone building something that matters.' : 'The secure download is available after the payment gateway confirms your payment.'}</p>
   </section>
 }
 
@@ -571,7 +623,7 @@ function SharedPaidDocumentPage() {
     setError('')
     setPost(null)
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(postId || '')) {
-      setError('This paid guide link is invalid.')
+      setError('This guide link is invalid.')
       setLoading(false)
       return () => { active = false }
     }
@@ -592,7 +644,7 @@ function SharedPaidDocumentPage() {
       .then(({ data, error: queryError }) => {
         if (!active) return
         if (queryError) setError(queryError.message)
-        else if (!data?.document_title) setError('This paid guide is no longer available.')
+        else if (!data?.document_title) setError('This guide is no longer available.')
         else setPost(data)
         setLoading(false)
       })
@@ -600,9 +652,9 @@ function SharedPaidDocumentPage() {
   }, [postId, studio?.workspace_id, studioError])
 
   return <div className="public-site marketing-site"><SiteNav /><main className="wrap editorial-standalone-page">
-    <p className="kicker">{studio?.studio_name || 'GLYPH STUDIO'} / PAID GUIDE</p>
+    <p className="kicker">{studio?.studio_name || 'GLYPH STUDIO'} / {post && isFreeDocument(post) ? 'FREE GUIDE' : 'PAID GUIDE'}</p>
     <h1>{post?.document_title || 'Get the guide.'}</h1>
-    <p>Pay securely to receive a private download link for this guide.</p>
+    <p>{post && isFreeDocument(post) ? 'Enter your email to download this free guide.' : 'Pay securely to receive a private download link for this guide.'}</p>
     {loading ? <p className="loading-copy">Loading the guide…</p> : error
       ? <p className="notice-error" role="alert">{error}</p>
       : <PaidDocumentOffer post={post} />}
@@ -645,7 +697,7 @@ function ResourcesPage() {
   return <div className="public-site marketing-site"><SiteNav /><main className="wrap editorial-standalone-page resources-page">
     <p className="kicker">{studio?.studio_name || 'GLYPH STUDIO'} / RESOURCES</p>
     <h1>Practical guides for your next step.</h1>
-    <p>Downloadable PDF guides from the studio, each paired with the article behind it. Pay securely and the download unlocks after payment is confirmed.</p>
+    <p>Downloadable PDF guides from the studio, each paired with the article behind it. Free guides download straight away; paid guides unlock after payment is confirmed.</p>
     {studioError && <p className="notice-error" role="alert">{studioError}</p>}
     {error && <p className="notice-error" role="alert">{error}</p>}
     {posts === null && !error ? <p className="loading-copy">Loading guides…</p> : posts?.length ? <div className="resources-grid">
@@ -656,7 +708,7 @@ function ResourcesPage() {
           <h2>{cleanGuideTitle(post.document_title) || post.title}</h2>
           <p className="resource-related">From the article: <Link to={`/blog/${post.slug}`}>{post.title}</Link></p>
           {post.excerpt && <p>{post.excerpt}</p>}
-          <p className="resource-price">₦{Number(post.document_ngn_price).toLocaleString()} / ${Number(post.document_usd_price).toLocaleString()}</p>
+          <p className="resource-price">{isFreeDocument(post) ? 'Free PDF' : `₦${Number(post.document_ngn_price).toLocaleString()} / $${Number(post.document_usd_price).toLocaleString()}`}</p>
           <div className="resource-actions">
             <Link className="button button-dark" to={`/guide/${post.id}`}>Get the guide <ArrowRight size={15} /></Link>
             <Link className="quiet-link" to={`/blog/${post.slug}`}>Read the article <ArrowRight size={14} /></Link>
@@ -874,7 +926,7 @@ function BlogPage() {
                 <span>YOUR NEXT STEP / 01</span><b>Book a consultation</b><small>From ₦10,000 / $7 · pick a session that fits</small><span className="blog-offer-shortcut-action">Explore sessions <ArrowRight size={15} /></span>
               </a>
               {article.document_title && <a className="blog-offer-shortcut blog-offer-document" href="#paid-document">
-                <span>GO DEEPER / 02</span><b>{article.document_title}</b><small>PDF guide · ₦{Number(article.document_ngn_price).toLocaleString()} / ${Number(article.document_usd_price).toLocaleString()}</small><span className="blog-offer-shortcut-action">Get the guide <ArrowRight size={15} /></span>
+                <span>GO DEEPER / 02</span><b>{article.document_title}</b><small>{isFreeDocument(article) ? 'Free PDF guide' : `PDF guide · ₦${Number(article.document_ngn_price).toLocaleString()} / $${Number(article.document_usd_price).toLocaleString()}`}</small><span className="blog-offer-shortcut-action">Get the guide <ArrowRight size={15} /></span>
               </a>}
             </nav>
             <section className="blog-article-offers">
@@ -2823,10 +2875,12 @@ function StudioEditorial() {
     const documentTitle = String(blogDraft.document_title || documentFile?.name || '').trim()
     const documentNgnPrice = Number(blogDraft.document_ngn_price)
     const documentUsdPrice = Number(blogDraft.document_usd_price)
+    const freeDocument = documentNgnPrice === 0 && documentUsdPrice === 0
+    const paidDocument = documentNgnPrice > 0 && documentUsdPrice > 0
     if (keepsDocument && (!documentTitle || documentTitle.length > 180
-      || !Number.isFinite(documentNgnPrice) || documentNgnPrice <= 0
-      || !Number.isFinite(documentUsdPrice) || documentUsdPrice <= 0)) {
-      setError('Add a PDF title and positive NGN and USD prices for the paid document.')
+      || !Number.isFinite(documentNgnPrice) || !Number.isFinite(documentUsdPrice)
+      || (!freeDocument && !paidDocument))) {
+      setError('Add a PDF title and prices: use 0 in both NGN and USD for a free PDF, or positive prices in both for a paid PDF.')
       return
     }
     const postSlug = slugify(blogDraft.title)
@@ -3091,16 +3145,16 @@ function StudioEditorial() {
       <label>Title<input required maxLength="180" value={blogDraft.title} onChange={(event) => editBlogDraft('title', event.target.value)} /></label>
       <label>Excerpt<textarea rows="2" maxLength="400" value={blogDraft.excerpt} onChange={(event) => editBlogDraft('excerpt', event.target.value)} /></label>
       <div className="editorial-cover-picker"><label>Cover image<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setCoverFile(event.target.files?.[0] || null)} /><small className="muted-copy">Add your own JPG, PNG, or WebP image (up to 10 MB). A cover image is required to publish. For social previews, use a landscape image around 1200 × 630 pixels.</small></label>{(coverPreview || blogDraft.cover_image_url) && <img src={coverPreview || blogDraft.cover_image_url} alt="Preview of the blog cover image" />}</div>
-      <section className="editorial-document-editor"><p className="kicker">OPTIONAL PAID PDF DOWNLOAD</p>
+      <section className="editorial-document-editor"><p className="kicker">OPTIONAL PDF DOWNLOAD (FREE OR PAID)</p>
         {blogDraft.document_storage_path && !removeDocument && !documentFile && <p className="muted-copy">Current PDF: {blogDraft.document_title} <button type="button" className="quiet-link" onClick={() => setRemoveDocument(true)}>Remove PDF</button></p>}
         {removeDocument && <p className="muted-copy">The current PDF will be removed when you save. <button type="button" className="quiet-link" onClick={() => setRemoveDocument(false)}>Keep PDF</button></p>}
-        <label>Upload a PDF<input type="file" accept="application/pdf,.pdf" onChange={(event) => { setDocumentFile(event.target.files?.[0] || null); if (event.target.files?.[0]) setRemoveDocument(false) }} /><small className="muted-copy">Optional. PDF only, up to 25 MB. Visitors receive a private download link only after payment.</small></label>
+        <label>Upload a PDF<input type="file" accept="application/pdf,.pdf" onChange={(event) => { setDocumentFile(event.target.files?.[0] || null); if (event.target.files?.[0]) setRemoveDocument(false) }} /><small className="muted-copy">Optional. PDF only, up to 25 MB. Set both prices to 0 for a free download (email capture, no payment), or positive prices for a paid download unlocked after payment.</small></label>
         {documentFile && <p className="muted-copy">New PDF selected: {documentFile.name} · {(documentFile.size / (1024 * 1024)).toFixed(1)} MB</p>}
         {(blogDraft.document_storage_path && !removeDocument || documentFile) && <>
           <label>Document title<input required maxLength="180" value={blogDraft.document_title || documentFile?.name || ''} onChange={(event) => editBlogDraft('document_title', event.target.value)} /></label>
           <div className="editorial-document-prices">
-            <label>Price in NGN<input required type="number" min="0.01" step="0.01" value={blogDraft.document_ngn_price || ''} onChange={(event) => editBlogDraft('document_ngn_price', event.target.value)} /></label>
-            <label>Price in USD<input required type="number" min="0.01" step="0.01" value={blogDraft.document_usd_price || ''} onChange={(event) => editBlogDraft('document_usd_price', event.target.value)} /></label>
+            <label>Price in NGN (0 = free)<input required type="number" min="0" step="0.01" value={blogDraft.document_ngn_price ?? ''} onChange={(event) => editBlogDraft('document_ngn_price', event.target.value)} /></label>
+            <label>Price in USD (0 = free)<input required type="number" min="0" step="0.01" value={blogDraft.document_usd_price ?? ''} onChange={(event) => editBlogDraft('document_usd_price', event.target.value)} /></label>
           </div>
         </>}
       </section>

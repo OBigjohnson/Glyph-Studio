@@ -3407,3 +3407,134 @@ body:has(.client-portal) { background: #06080c; }
 @media (max-width: 800px) {
   .consultation-details, .resources-grid { grid-template-columns: 1fr; }
 }
+
+/* ===== Redesign P0+P1 (2026-12-14): readability, blue action colour, motion ===== */
+.marketing-site{--marketing-muted:#b7bfce;--glyph-blue:#2946d8;--glyph-blue-dark:#1f38b8;--glyph-yellow:#f7e528;--paper:#fbfaf7}
+.marketing-site .kicker{font-size:12px!important;font-weight:600;letter-spacing:.12em}
+.marketing-site .nav-links>a{font-size:15px}
+.marketing-site .brand small{font-size:12px}
+.marketing-site .button{min-height:52px;padding-inline:24px;font-size:15px;font-weight:600}
+.marketing-site :is(.button-yellow,.button-dark){background:var(--glyph-blue)!important;color:#fff!important;box-shadow:0 10px 28px #2946d855}
+.marketing-site :is(.button-yellow,.button-dark):hover:not(:disabled){background:var(--glyph-blue-dark)!important;transform:translateY(-2px)}
+.marketing-site .button-outline{border:1.5px solid #3a4356;background:transparent;color:#f1f3f7}
+.marketing-site .nav-cta{background:var(--glyph-blue)!important;font-size:15px}
+.marketing-site .hero h1{font-size:clamp(46px,6.4vw,84px);line-height:1.02}
+.marketing-site .hero h1 em{color:#7d9bff;font-family:Georgia,'Times New Roman',serif;font-style:italic}
+.marketing-site .hero-lede{max-width:620px;font-size:19px;line-height:1.65;color:#d7dce6}
+.marketing-site .hero-proof{margin-top:20px;font-size:14px;color:var(--marketing-muted)}
+.marketing-site :is(.home-intro p,.section-copy,.studio-note p,.process-grid p,.work-card p,.home-note-feature p,.home-newsletter p){font-size:17px;line-height:1.7}
+.marketing-site .studio-pillars h2{font-size:20px}
+.marketing-site .service-row{min-height:64px;font-size:17px;transition:background .25s,color .25s}
+.marketing-site .service-row:hover{background:var(--glyph-blue);color:#fff}
+.marketing-site .work-card .work-cover{transition:transform .35s ease}
+.marketing-site .work-card:hover .work-cover{transform:scale(1.04)}
+.marketing-site .site-footer :is(a,p){font-size:14px;line-height:1.7}
+.marketing-site .site-footer small{font-size:12px}
+.marketing-site :is(label){font-size:14px;font-weight:600}
+.marketing-site :is(input,textarea,select){min-height:52px;font-size:16px}
+/* Blog readability */
+.marketing-site .blog-article-body{max-width:720px;margin-inline:auto;font-size:18px;line-height:1.85;color:#d7dce6}
+.marketing-site .blog-article-body :is(p,li){font-size:18px;line-height:1.85}
+.marketing-site .blog-article-body h2{margin-top:56px;font-size:32px;line-height:1.2}
+.marketing-site .blog-article-body h3{margin-top:40px;font-size:24px}
+.marketing-site .blog-article-excerpt{font-size:20px;line-height:1.7}
+.marketing-site .blog-article-meta{font-size:13px}
+.marketing-site .blog-card>div{padding:22px}
+.marketing-site .blog-card img{aspect-ratio:1.6;object-fit:cover;width:100%}
+.marketing-site .blog-card h3{font-size:21px;line-height:1.25;font-weight:650}
+.marketing-site .blog-card p{font-size:15px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.marketing-site .blog-card-meta{font-size:13px}
+.marketing-site .blog-featured-copy p{font-size:17px;line-height:1.65}
+.marketing-site .consultation-details span{font-size:12px}
+.marketing-site .consultation-details p{font-size:16px;line-height:1.7}
+.marketing-site .resource-card p{font-size:16px;line-height:1.65}
+.marketing-site .resource-card .resource-price{font-size:28px;font-weight:700}
+.marketing-site .resource-actions .quiet-link{font-size:14px}
+/* Section rhythm */
+.marketing-site .work-section,.marketing-site .home-notes{background:var(--paper);color:#171717;border-radius:28px;padding:56px clamp(20px,4vw,56px)}
+.marketing-site :is(.work-section,.home-notes) :is(h2,h3){color:#171717}
+.marketing-site :is(.work-section,.home-notes) p{color:#3d4452}
+.marketing-site :is(.work-section,.home-notes) .kicker{color:var(--glyph-blue)}
+/* Marquee */
+.hero-marquee{position:relative;overflow:hidden;display:grid;gap:16px;align-content:center}
+.marquee-row{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex;gap:16px;width:max-content;animation:glyph-marquee 36s linear infinite}
+.marquee-row-1 .marquee-track{animation-direction:reverse}
+.hero-marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-card{width:260px;margin:0;transform:rotate(-2deg);border-radius:16px;overflow:hidden;background:#10141c;border:1px solid #ffffff22}
+.marquee-row-1 .marquee-card{transform:rotate(2deg)}
+.marquee-card img{width:100%;height:170px;object-fit:cover;display:block}
+.marquee-card figcaption{padding:10px 14px;font-size:13px;color:#d7dce6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes glyph-marquee{to{transform:translateX(-50%)}}
+.hero-chip{position:absolute;z-index:3;padding:7px 12px;border-radius:999px;background:var(--glyph-yellow);color:#171717;font-size:12px;font-weight:700;letter-spacing:.08em}
+.chip-a{top:6%;left:4%;transform:rotate(-6deg)}.chip-b{top:44%;right:3%;background:var(--glyph-blue);color:#fff;transform:rotate(5deg)}.chip-c{bottom:6%;left:10%;transform:rotate(-3deg)}
+.proof-strip{display:flex;flex-wrap:wrap;gap:12px 28px;padding-block:22px;border-block:1px solid #ffffff1c;font-size:15px;color:#d7dce6}
+/* Reveal */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+/* Sticky mobile CTA */
+.sticky-mobile-cta{display:none}
+@media (max-width:760px){
+  .marketing-site .hero-lede{font-size:17px}
+  .marketing-site .blog-article-body,.marketing-site .blog-article-body :is(p,li){font-size:17px}
+  .marquee-card{width:200px}.marquee-card img{height:130px}
+  .sticky-mobile-cta{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;display:flex;gap:8px;align-items:center;padding:10px;border-radius:16px;background:#0d1120ee;border:1px solid #ffffff2a;backdrop-filter:blur(10px)}
+  .sticky-mobile-cta a{flex:1;text-align:center;padding:13px 8px;border-radius:11px;border:1.5px solid #3a4356;color:#fff;font-size:14px;font-weight:600;text-decoration:none}
+  .sticky-mobile-cta .sticky-cta-primary{background:var(--glyph-blue);border-color:var(--glyph-blue)}
+  .sticky-mobile-cta button{background:none;border:0;color:#b7bfce;padding:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .marquee-track{animation:none}
+  .reveal{opacity:1;transform:none;transition:none}
+}
+
+/* ===== Premium polish pass (2026-12-14): restraint over decoration ===== */
+.marketing-site{--glyph-blue:#2946d8;--glyph-blue-dark:#2038b4;--ink-soft:#171a21}
+.marketing-site ::selection{background:var(--glyph-blue);color:#fff}
+.marketing-site :focus-visible{outline:2px solid #8fa6ff;outline-offset:3px}
+.marketing-site .hero{padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(56px,7vw,96px)}
+.marketing-site .hero h1{font-size:clamp(44px,5.6vw,76px);line-height:1.04;letter-spacing:-.045em;font-weight:650}
+.marketing-site .hero h1 em{color:#93aaff;font-weight:400}
+.marketing-site .hero-lede{font-size:18px;line-height:1.7;color:#c9d1e0}
+.marketing-site .hero-actions{gap:14px;margin-top:34px}
+.marketing-site .button{border-radius:999px;letter-spacing:.01em;transition:background .25s ease,transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.marketing-site :is(.button-yellow,.button-dark){box-shadow:0 8px 24px rgba(41,70,216,.28)}
+.marketing-site :is(.button-yellow,.button-dark):hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 30px rgba(41,70,216,.34)}
+.marketing-site .button-outline{border-color:rgba(255,255,255,.28);color:#eef1f8}
+.marketing-site .button-outline:hover:not(:disabled){background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.5);color:#fff}
+.marketing-site .nav-cta{border-radius:999px;box-shadow:none}
+.marketing-site .kicker{color:#9aa7c2}
+.marketing-site .kicker i{background:var(--glyph-blue)}
+/* Marquee: gallery, not stickers */
+.hero-marquee{gap:14px}
+.marquee-track{gap:14px;animation-duration:52s}
+.marquee-card{width:248px;transform:none;border-radius:14px;background:#0c101b;border:1px solid rgba(255,255,255,.09);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.marquee-row-1 .marquee-card{transform:none}
+.marquee-card img{height:158px}
+.marquee-card figcaption{padding:11px 14px;font-size:12px;letter-spacing:.04em;color:#aeb9cf;text-transform:uppercase}
+.proof-strip{gap:10px 34px;padding-block:20px;font-size:14px;letter-spacing:.02em;color:#aeb9cf}
+.proof-strip span{white-space:nowrap}
+/* Cream sections: editorial paper, soft edge */
+.marketing-site .work-section,.marketing-site .home-notes{border-radius:24px;margin-block:clamp(28px,4vw,56px);padding:clamp(40px,5vw,72px) clamp(22px,4vw,56px);box-shadow:0 30px 80px rgba(0,0,0,.28)}
+.marketing-site :is(.work-section,.home-notes) .work-card p{color:#4a5160}
+.marketing-site :is(.work-section,.home-notes) .work-service{color:#6a7284}
+.marketing-site .work-card .work-cover{border-radius:14px}
+.marketing-site .work-card:hover .work-cover{transform:scale(1.025)}
+.marketing-site .service-row{transition:background .25s ease,padding-left .25s ease}
+.marketing-site .service-row:hover{background:rgba(255,255,255,.05);color:inherit;padding-left:12px}
+.reveal{transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+/* Blog: calm reading */
+.marketing-site .blog-article-body a{color:#93aaff;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.marketing-site .blog-article-body img{border-radius:14px}
+.marketing-site .blog-article-body blockquote{border-left:3px solid var(--glyph-blue);padding-left:22px;color:#eef1f8;font-size:20px;line-height:1.65}
+.marketing-site .blog-card{border-radius:16px;overflow:hidden}
+.marketing-site .blog-card h3{letter-spacing:-.02em}
+@media (max-width:760px){
+  .marketing-site .hero{padding-top:40px}
+  .marketing-site .hero h1{font-size:clamp(40px,11vw,54px)}
+  .marketing-site .hero-actions .button{width:100%}
+  .marquee-card{width:196px}.marquee-card img{height:126px}
+  .proof-strip{font-size:13px;gap:8px 20px}
+  .sticky-mobile-cta{bottom:calc(12px + env(safe-area-inset-bottom));border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+  .sticky-mobile-cta a{border-radius:10px}
+}
