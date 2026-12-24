@@ -959,14 +959,40 @@ const homeWorkSamples = [
 
 function WorkCard({ item, index }) {
   const image = item.cover_url || publicAsset(item.image || `assets/glyph-work-${['brand', 'image', 'motion'][index % 3]}.jpg`)
-  return <Link to={item.href || `/portfolio/${item.slug}`} className={`work-card work-card-${index % 3}`}><div className="work-cover" style={{ backgroundImage: `url("${image}")` }}><span className="cover-index">GL / {String(index + 1).padStart(2, '0')}</span><ArrowDownRight size={22} /></div><p className="work-service">{item.service || 'CREATIVE STUDIO'}</p><h3>{item.title}</h3><p>{item.summary}</p></Link>
+  return <Link to={item.href || `/portfolio/${item.slug}`} className={`work-card work-card-${index % 3} reveal`} style={{ transitionDelay: `${(index % 3) * 90}ms` }}><div className="work-cover" style={{ backgroundImage: `url("${image}")` }}><span className="cover-index">GL / {String(index + 1).padStart(2, '0')}</span><ArrowDownRight size={22} /></div><p className="work-service">{item.service || 'CREATIVE STUDIO'}</p><h3>{item.title}</h3><p>{item.summary}</p></Link>
+}
+
+function CountUp({ end, suffix = '' }) {
+  const [value, setValue] = useState(0)
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { setValue(end); return undefined }
+    let raf
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return
+      io.disconnect()
+      const start = performance.now()
+      const tick = (now) => {
+        const t = Math.min((now - start) / 1100, 1)
+        setValue(Math.round(end * (1 - Math.pow(1 - t, 3))))
+        if (t < 1) raf = requestAnimationFrame(tick)
+      }
+      raf = requestAnimationFrame(tick)
+    }, { threshold: 0.4 })
+    io.observe(el)
+    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+  }, [end])
+  return <span ref={ref}>{value}{suffix}</span>
 }
 
 function Portfolio() {
-  usePageTitle('Selected work — GLYPH Studio')
+  usePageTitle('Portfolio — Ilori Oreofe Bigjohnson, GLYPH Studio')
   const { studio, error: studioError } = usePublicStudio()
   const [items, setItems] = useState(null)
   const [error, setError] = useState('')
+  useReveal()
   useEffect(() => {
     if (!supabase) { setItems([]); return }
     supabase.from('portfolio_items').select('id, slug, title, segment, service, summary, cover_path, featured').eq('published', true).order('featured', { ascending: false }).order('created_at', { ascending: false })
@@ -980,15 +1006,53 @@ function Portfolio() {
   const groupedItems = items && portfolioSegments
     .map((segment) => ({ segment, projects: items.filter((item) => item.segment === segment) }))
     .filter((group) => group.projects.length)
-  return <div className="public-site marketing-site"><SiteNav /><main className="wrap portfolio-page">{studioError && <p className="notice-error">{studioError}</p>}
-    <p className="kicker">{studio?.studio_name || 'GLYPH'} / SELECTED WORK</p>
-    <h1>{'Selected '}<br /><em>work.</em></h1>
-    <p className="portfolio-lede">{studio?.about_text || 'Each project is a collaboration, a point of view, and a little piece of the world we want to see.'}</p>
+  const whatIDo = [
+    ['Graphic Design', 'Scroll-stopping campaign graphics, social designs and event assets — ad graphics typically in 1–2 hours.'],
+    ['Video Editing', 'Short-form edits and motion graphics that hold attention from the first frame to the last.'],
+    ['Web Development', 'Fast, clear websites built to turn visitors into enquiries, bookings and sales.'],
+    ['Brand Design', 'Identities and systems that make a business easier to see, trust and choose.'],
+  ]
+  return <div className="public-site marketing-site"><SiteNav /><main className="wrap portfolio-page pf-page">{studioError && <p className="notice-error">{studioError}</p>}
+    <section className="pf-hero">
+      <div className="pf-hero-copy">
+        <p className="kicker">GLYPH STUDIO / SELECTED WORK</p>
+        <h1 className="pf-title" aria-label="Portfolio">{'PORTFOLIO'.split('').map((letter, i) => <span key={i} style={{ animationDelay: `${i * 70}ms` }} aria-hidden="true">{letter}</span>)}</h1>
+        <p className="pf-name">Ilori Oreofe Bigjohnson</p>
+        <p className="pf-role">Graphic Designer · Video Editor · Web Developer · Brand Designer</p>
+        <p className="portfolio-lede">{studio?.about_text || 'Each project is a collaboration, a point of view, and a little piece of the world we want to see.'}</p>
+        <div className="pf-hero-actions"><Link className="button button-dark" to="/contact">Start a project <ArrowRight size={16} /></Link><a className="button button-outline" href="#pf-work">See the work</a></div>
+      </div>
+      <div className="pf-hero-visual" aria-hidden="true">
+        <img className="pf-hero-logo" src={publicAsset('assets/glyph-logo.jpg')} alt="" />
+        <img className="pf-hero-shot pf-shot-a" src={publicAsset('assets/glyph-work-brand.jpg')} alt="" />
+        <img className="pf-hero-shot pf-shot-b" src={publicAsset('assets/glyph-work-motion.jpg')} alt="" />
+        <img className="pf-hero-shot pf-shot-c" src={publicAsset('assets/glyph-work-image.jpg')} alt="" />
+        <span className="pf-hero-badge">6 YEARS<br />OF CRAFT</span>
+      </div>
+    </section>
+    <section className="pf-stats reveal" aria-label="At a glance">
+      <div><b><CountUp end={6} /></b><span>Years of experience</span></div>
+      <div><b><CountUp end={4} /></b><span>Core services</span></div>
+      <div><b>1–2h</b><span>Typical ad graphic turnaround</span></div>
+      <div><b>3–4h</b><span>Typical design / event asset turnaround</span></div>
+    </section>
+    <section className="pf-what reveal" aria-label="What I do">
+      <p className="kicker">WHAT I DO</p>
+      <div className="pf-what-grid">{whatIDo.map(([title, copy], i) => <article key={title} className="reveal" style={{ transitionDelay: `${i * 90}ms` }}><span>{String(i + 1).padStart(2, '0')}</span><h2>{title}</h2><p>{copy}</p></article>)}</div>
+    </section>
+    <div id="pf-work">
     {error && <p className="notice-error">{error}</p>}
-    {items === null ? <div className="work-empty">Gathering the work…</div> : items.length ? groupedItems.map(({ segment, projects }) => <section className="portfolio-segment" key={segment}>
-      <header className="portfolio-segment-heading"><p className="kicker">PORTFOLIO / SEGMENT</p><h2>{segment}</h2></header>
+    {items === null ? <div className="work-empty">Gathering the work…</div> : items.length ? groupedItems.map(({ segment, projects }) => <section className="portfolio-segment reveal" key={segment}>
+      <header className="portfolio-segment-heading"><p className="kicker">PORTFOLIO / {segment.toUpperCase()}</p><h2>{segment}</h2></header>
       <div className="work-grid">{projects.map((item, index) => <WorkCard key={item.id} item={item} index={index} />)}</div>
-    </section>) : <div className="work-empty"><span className="shape-spark">✳</span><h3>The gallery is getting ready.</h3><p>There are no published projects just yet. Check back soon or tell us what you would like to make.</p><Link className="button button-dark" to="/contact">Start a project <ArrowRight size={16} /></Link></div>}</main><SiteFooter /></div>
+    </section>) : <div className="work-empty"><span className="shape-spark">✳</span><h3>The gallery is getting ready.</h3><p>There are no published projects just yet. Check back soon or tell us what you would like to make.</p><Link className="button button-dark" to="/contact">Start a project <ArrowRight size={16} /></Link></div>}
+    </div>
+    <section className="pf-video reveal" aria-label="Video samples">
+      <div><p className="kicker">IN MOTION</p><h2>Video &amp; motion<br /><em>samples.</em></h2><p>Watch recent motion-graphics and video-editing work in the sample folder.</p></div>
+      <a className="button button-dark" href="https://drive.google.com/drive/folders/1mNM4eLvMbUb8viPbW-Vleo6e430uq60V?usp=sharing" target="_blank" rel="noreferrer">Watch video samples <ExternalLink size={16} /></a>
+    </section>
+    <section className="pf-closing reveal"><h2>Bring us any creative problem.<br /><em>Leave with a system that sells.</em></h2><Link className="button button-dark" to="/contact">Start a project <ArrowRight size={16} /></Link></section>
+  </main><SiteFooter /></div>
 }
 
 function PortfolioDetail() {

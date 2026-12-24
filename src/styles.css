@@ -3560,3 +3560,64 @@ body:has(.client-portal) { background: #06080c; }
 .marketing-site :is(.footer-contact,.footer-explore) > span{font-size:12px;letter-spacing:.1em}
 .marketing-site .footer-newsletter > div > span{font-size:15px;line-height:1.6}
 .marketing-site .footer-newsletter > div > b{font-size:18px}
+
+/* ===== Animated portfolio (2026-12-24) ===== */
+.marketing-site .pf-page{padding-block:clamp(40px,6vw,80px) 110px}
+.pf-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,72px);align-items:center}
+.marketing-site .pf-title{display:flex;flex-wrap:nowrap;margin:10px 0 18px;font-size:clamp(52px,8.6vw,124px);line-height:.92;font-weight:800;letter-spacing:-.04em;color:#f2f3f6}
+.pf-title span{display:inline-block;animation:pf-letter .7s cubic-bezier(.2,.9,.25,1.2) both}
+.pf-title span:nth-child(odd){color:#fbf7ee}
+.pf-title span:nth-child(4n){color:#7ea3ff}
+@keyframes pf-letter{from{opacity:0;transform:translateY(46px) rotate(4deg)}to{opacity:1;transform:none}}
+.pf-name{margin:0;font:700 clamp(22px,2.6vw,32px)/1.15 var(--display);color:#fff;animation:glyph-rise .7s .55s both}
+.pf-role{margin:8px 0 0;color:#9db4ff;font:500 12px/1.7 var(--mono);letter-spacing:.09em;text-transform:uppercase;animation:glyph-rise .7s .68s both}
+.marketing-site .pf-page .portfolio-lede{margin:20px 0 28px;animation:glyph-rise .7s .8s both}
+.pf-hero-actions{display:flex;flex-wrap:wrap;gap:12px;animation:glyph-rise .7s .92s both}
+.pf-hero-visual{position:relative;min-height:440px;animation:glyph-rise .9s .25s both}
+.pf-hero-logo{position:absolute;inset:12% 16% auto;width:68%;aspect-ratio:1;object-fit:cover;border-radius:28px;box-shadow:0 34px 80px rgba(41,70,216,.45)}
+.pf-hero-shot{position:absolute;width:46%;aspect-ratio:1.25;object-fit:cover;border-radius:16px;border:3px solid #fbf7ee;box-shadow:0 24px 54px rgba(0,0,0,.45)}
+.pf-shot-a{left:0;top:2%;transform:rotate(-6deg);animation:pf-float 6s ease-in-out infinite}
+.pf-shot-b{right:0;bottom:14%;transform:rotate(5deg);animation:pf-float 7s ease-in-out -2s infinite}
+.pf-shot-c{left:4%;bottom:0;transform:rotate(3deg);animation:pf-float 8s ease-in-out -4s infinite}
+@keyframes pf-float{0%,100%{translate:0 0}50%{translate:0 -12px}}
+.pf-hero-badge{position:absolute;right:2%;top:4%;padding:12px 16px;border-radius:999px;background:#fbf7ee;color:#2946d8;font:800 12px/1.35 var(--mono);letter-spacing:.08em;text-align:center;transform:rotate(7deg);box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:clamp(44px,6vw,76px) 0}
+.pf-stats>div{padding:26px 22px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:linear-gradient(150deg,rgba(41,70,216,.28),rgba(251,247,238,.05));transition:transform .25s ease,border-color .25s ease}
+.pf-stats>div:hover{transform:translateY(-5px);border-color:rgba(126,163,255,.65)}
+.pf-stats b{display:block;font:800 clamp(38px,4.4vw,58px)/1 var(--display);color:#fbf7ee;letter-spacing:-.04em}
+.pf-stats span{display:block;margin-top:10px;color:#aeb9cf;font-size:14px;line-height:1.5}
+.pf-what{margin-bottom:clamp(52px,7vw,88px)}
+.pf-what-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pf-what-grid article{padding:28px 24px;border-radius:20px;background:#fbf7ee;color:#171a21;transition:transform .25s ease,box-shadow .25s ease}
+.pf-what-grid article:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 26px 54px rgba(0,0,0,.4)}
+.pf-what-grid article>span{font:700 12px var(--mono);color:#2946d8;letter-spacing:.12em}
+.pf-what-grid h2{margin:16px 0 10px;font:750 24px/1.12 var(--display);letter-spacing:-.03em;color:#171a21}
+.pf-what-grid p{margin:0;color:#4a5160;font-size:15px;line-height:1.65}
+.marketing-site .pf-page .portfolio-segment-heading h2{font-weight:750}
+.marketing-site .pf-page .work-card .work-cover{transition:transform .35s ease,filter .35s ease}
+.marketing-site .pf-page .work-card:hover .work-cover{transform:translateY(-6px) scale(1.02);filter:brightness(1.1)}
+.pf-video{display:flex;align-items:center;justify-content:space-between;gap:32px;margin-top:clamp(56px,7vw,88px);padding:clamp(30px,4.5vw,54px);border-radius:26px;background:linear-gradient(135deg,#2946d8,#16277a);color:#fff}
+.pf-video h2{margin:0 0 12px;font:750 clamp(36px,4.6vw,58px)/1.02 var(--display);letter-spacing:-.04em;color:#fff}
+.pf-video h2 em{font-family:'Instrument Serif',Georgia,serif;font-weight:400}
+.pf-video p:not(.kicker){margin:0;max-width:440px;color:#d7e0ff;font-size:16px;line-height:1.65}
+.pf-video .kicker{color:#bcd0ff}
+.pf-video .button{flex:none;background:#fbf7ee;color:#16277a}
+.pf-closing{margin-top:clamp(56px,7vw,88px);text-align:center}
+.pf-closing h2{margin:0 auto 28px;max-width:820px;font:700 clamp(36px,5vw,64px)/1.05 var(--display);letter-spacing:-.04em;color:#f2f3f6}
+.pf-closing h2 em{font-family:'Instrument Serif',Georgia,serif;font-weight:400;color:#93aaff}
+@media (max-width:900px){
+  .pf-hero{grid-template-columns:1fr}
+  .pf-hero-visual{min-height:360px;max-width:520px}
+  .pf-stats,.pf-what-grid{grid-template-columns:repeat(2,1fr)}
+  .pf-video{flex-direction:column;align-items:flex-start}
+}
+@media (max-width:560px){
+  .marketing-site .pf-title{font-size:clamp(40px,12.5vw,58px)}
+  .pf-hero-visual{min-height:300px}
+  .pf-stats,.pf-what-grid{grid-template-columns:1fr}
+  .pf-hero-actions .button{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .pf-title span,.pf-name,.pf-role,.marketing-site .pf-page .portfolio-lede,.pf-hero-actions,.pf-hero-visual,.pf-hero-shot{animation:none}
+  .pf-stats>div,.pf-what-grid article,.marketing-site .pf-page .work-card .work-cover{transition:none}
+}
